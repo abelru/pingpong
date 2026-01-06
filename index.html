@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ping Pong Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 3px solid #ff6600;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #ff6600 0%, #ff8833 100%);
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .card {
+            background: #2a2a2a;
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            color: #ff6600;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ff6600;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: #1a1a1a;
+            border: 2px solid #ff6600;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff8833;
+            box-shadow: 0 0 10px rgba(255, 102, 0, 0.3);
+        }
+
+        .btn {
+            background: #ff6600;
+            color: #fff;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #ff8833;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 102, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: #cc0000;
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #ff0000;
+        }
+
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #2a2a2a;
+            border-top: 3px solid #ff6600;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #ff6600;
+            color: #fff;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+
+        .table th {
+            background: #ff6600;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .table tr:hover {
+            background: #333;
+        }
+
+        .player-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #1a1a1a;
+            border-radius: 5px;
+            border: 1px solid #444;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: #2a2a2a;
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            color: #ff6600;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .rules-section {
+            background: #2a2a2a;
+            border-left: 4px solid #ff6600;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .rules-section h3 {
+            color: #ff6600;
+            margin-bottom: 10px;
+        }
+
+        .rules-section ul {
+            list-style-position: inside;
+            color: #ccc;
+        }
+
+        .rules-section li {
+            margin-bottom: 8px;
+        }
+
+        .profile-card {
+            background: #2a2a2a;
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #444;
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            color: #ff6600;
+            font-weight: bold;
+        }
+
+        .profile-elo {
+            font-size: 2rem;
+            color: #fff;
+            background: #ff6600;
+            padding: 10px 20px;
+            border-radius: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏓 Ping Pong Tracker</h1>
+            <p>Track games, ELO rankings, and stats</p>
+        </div>
+
+        <!-- HOME PAGE -->
+        <div id="home" class="page active">
+            <div class="card">
+                <h2>Quick Stats</h2>
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="stat-number" id="total-games">0</div>
+                        <div class="stat-label">Total Games</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="total-players">0</div>
+                        <div class="stat-label">Active Players</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="top-player">---</div>
+                        <div class="stat-label">Top Player</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="avg-score">0</div>
+                        <div class="stat-label">Avg Score Diff</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Recent Games</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Players</th>
+                            <th>Score</th>
+                            <th>Winner</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-games">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #888; padding: 40px;">
+                                No games played yet. Submit your first game!
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SUBMIT GAME PAGE -->
+        <div id="submit" class="page">
+            <div class="card">
+                <h2>Submit New Game</h2>
+                
+                <div class="form-group">
+                    <label>Date Played</label>
+                    <input type="date" id="game-date" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Player 1 Name</label>
+                    <input type="text" id="player1-name" placeholder="Enter player name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Player 2 Name</label>
+                    <input type="text" id="player2-name" placeholder="Enter player name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Winner</label>
+                    <select id="winner" required>
+                        <option value="">Select winner</option>
+                        <option value="player1">Player 1</option>
+                        <option value="player2">Player 2</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Final Score (Winner's Score)</label>
+                    <input type="number" id="winner-score" min="11" value="11" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Final Score (Loser's Score)</label>
+                    <input type="number" id="loser-score" min="0" max="10" value="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Number of Games in Match</label>
+                    <input type="number" id="num-games" min="1" value="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <input type="text" id="game-notes" placeholder="Any special events or notes">
+                </div>
+
+                <button onclick="submitGame()" class="btn">Submit Game</button>
+            </div>
+        </div>
+
+        <!-- RANKINGS PAGE -->
+        <div id="rankings" class="page">
+            <div class="card">
+                <h2>ELO Rankings</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>ELO</th>
+                            <th>Games</th>
+                            <th>Win %</th>
+                            <th>Avg Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankings-table">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #888; padding: 40px;">
+                                No games played yet. Rankings will appear after first game!
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RIVALRY PAGE -->
+        <div id="rivalry" class="page">
+            <div class="card">
+                <h2>Head-to-Head Rivalry</h2>
+                <p style="color: #999; margin-bottom: 20px;">Compare two players and see their complete rivalry breakdown</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label>Player 1</label>
+                        <select id="rivalry-player1">
+                            <option value="">Select Player 1</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Player 2</label>
+                        <select id="rivalry-player2">
+                            <option value="">Select Player 2</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="showRivalry()">Show Head-to-Head</button>
+                
+                <div id="rivalry-results" style="display: none; margin-top: 30px;">
+                    <div class="stat-grid" style="margin-bottom: 30px;">
+                        <div class="stat-box" style="background: linear-gradient(135deg, #ff6600 0%, #ff8833 100%);">
+                            <div class="stat-number" id="rivalry-p1-name" style="color: #fff;">-</div>
+                            <div class="stat-label" style="color: #fff;">Player 1</div>
+                        </div>
+                        
+                        <div class="stat-box">
+                            <div class="stat-number" id="rivalry-record">0-0</div>
+                            <div class="stat-label">Head-to-Head Record</div>
+                        </div>
+                        
+                        <div class="stat-box" style="background: linear-gradient(135deg, #cc0000 0%, #ff0000 100%);">
+                            <div class="stat-number" id="rivalry-p2-name" style="color: #fff;">-</div>
+                            <div class="stat-label" style="color: #fff;">Player 2</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-grid">
+                        <div class="stat-box">
+                            <div class="stat-number" id="rivalry-total-games">0</div>
+                            <div class="stat-label">Total Games Played</div>
+                        </div>
+                        
+                        <div class="stat-box">
+                            <div class="stat-number" id="rivalry-avg-diff">0</div>
+                            <div class="stat-label">Avg Score Difference</div>
+                        </div>
+                        
+                        <div class="stat-box">
+                            <div class="stat-number" id="rivalry-biggest-win">0-0</div>
+                            <div class="stat-label">Biggest Win</div>
+                        </div>
+                        
+                        <div class="stat-box">
+                            <div class="stat-number" id="rivalry-closest">0-0</div>
+                            <div class="stat-label">Closest Game</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="margin-top: 20px;">
+                        <h3 style="color: #ff6600; margin-bottom: 15px;">Game History</h3>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Winner</th>
+                                    <th>Score</th>
+                                    <th>Margin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rivalry-games-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN PAGE -->
+        <div id="admin" class="page">
+            <div class="card" id="admin-login">
+                <h2>Admin Login</h2>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="admin-password" placeholder="Enter admin password">
+                </div>
+                <button class="btn" onclick="adminLogin()">Login</button>
+            </div>
+
+            <div class="card" id="admin-panel" style="display: none;">
+                <h2>Admin Panel</h2>
+                <button class="btn btn-secondary" onclick="adminLogout()" style="float: right; margin-left: 0;">Logout</button>
+                <div style="clear: both; margin-bottom: 20px;"></div>
+                
+                <!-- Player Management Section -->
+                <h3 style="color: #ff6600; margin-bottom: 15px;">Manage Players</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                    <div class="card" style="background: #1a1a1a;">
+                        <h4 style="color: #ff6600; margin-bottom: 10px;">Add New Player</h4>
+                        <div class="form-group">
+                            <label>Player Name</label>
+                            <input type="text" id="new-player-name" placeholder="Enter player name">
+                        </div>
+                        <div class="form-group">
+                            <label>Starting ELO (default 1000)</label>
+                            <input type="number" id="new-player-elo" value="1000" min="0">
+                        </div>
+                        <button class="btn" onclick="addPlayer()">Add Player</button>
+                    </div>
+                    
+                    <div class="card" style="background: #1a1a1a;">
+                        <h4 style="color: #ff6600; margin-bottom: 10px;">Delete Player</h4>
+                        <div class="form-group">
+                            <label>Select Player to Delete</label>
+                            <select id="delete-player-select">
+                                <option value="">Choose player...</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="deletePlayer()">Delete Player</button>
+                        <p style="color: #888; font-size: 0.85rem; margin-top: 10px;">⚠️ This will delete all their games!</p>
+                    </div>
+                </div>
+                
+                <!-- Games Management Section -->
+                <h3 style="color: #ff6600; margin-bottom: 15px;">Manage Games</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Player 1</th>
+                            <th>Player 2</th>
+                            <th>Score</th>
+                            <th>Winner</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-games-table">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Edit Game Modal -->
+            <div id="edit-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 2000; padding: 20px; overflow-y: auto;">
+                <div class="card" style="max-width: 600px; margin: 50px auto;">
+                    <h2>Edit Game</h2>
+                    <form id="edit-game-form" onsubmit="saveEditedGame(); return false;">
+                        <input type="hidden" id="edit-game-index">
+                        
+                        <div class="form-group">
+                            <label>Date Played</label>
+                            <input type="date" id="edit-game-date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Player 1 Name</label>
+                            <input type="text" id="edit-player1-name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Player 2 Name</label>
+                            <input type="text" id="edit-player2-name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Winner</label>
+                            <select id="edit-winner" required>
+                                <option value="player1">Player 1</option>
+                                <option value="player2">Player 2</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Winner Score</label>
+                            <input type="number" id="edit-winner-score" min="11" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Loser Score</label>
+                            <input type="number" id="edit-loser-score" min="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Number of Games</label>
+                            <input type="number" id="edit-num-games" min="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <input type="text" id="edit-game-notes">
+                        </div>
+
+                        <button type="submit" class="btn">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RULES PAGE -->
+        <div id="rules" class="page">
+            <div class="card">
+                <h2>Official Ping Pong Rules</h2>
+                
+                <div class="rules-section">
+                    <h3>Scoring</h3>
+                    <ul>
+                        <li>Games are played to 11 points</li>
+                        <li>Must win by 2 points (deuce at 10-10)</li>
+                        <li>Switch serves every 2 points</li>
+                        <li>No serve advantage on match point</li>
+                    </ul>
+                </div>
+
+                <div class="rules-section">
+                    <h3>Serving Rules</h3>
+                    <ul>
+                        <li>Ball must be tossed at least 6 inches vertically</li>
+                        <li>Ball must be struck from an open palm</li>
+                        <li>Must hit your side first, then opponent's side</li>
+                        <li>Server alternates every 2 points</li>
+                        <li>During deuce (10-10+), server alternates every point</li>
+                    </ul>
+                </div>
+
+                <div class="rules-section">
+                    <h3>General Play</h3>
+                    <ul>
+                        <li>No volleying - ball must bounce on your side before hitting</li>
+                        <li>Ball must be hit, not caught or carried</li>
+                        <li>If ball hits the net but lands in, play continues</li>
+                        <li>On serve, if ball hits net but lands in, it's a let (replay)</li>
+                    </ul>
+                </div>
+
+                <div class="rules-section">
+                    <h3>Match Format</h3>
+                    <ul>
+                        <li>Switch sides after each game</li>
+                        <li>Best of 3 or best of 5 games typically</li>
+                        <li>In final game of match, switch sides at 5 points</li>
+                    </ul>
+                </div>
+
+                <div class="rules-section">
+                    <h3>Faults (Point Lost)</h3>
+                    <ul>
+                        <li>Ball doesn't hit opponent's side</li>
+                        <li>Ball is hit before it bounces on your side (volley)</li>
+                        <li>Ball hits you or your clothing</li>
+                        <li>Free hand touches the table during play</li>
+                        <li>Table moves during play</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <div class="nav">
+        <a class="nav-item active" onclick="showPage('home')">🏠 Home</a>
+        <a class="nav-item" onclick="showPage('submit')">➕ Submit</a>
+        <a class="nav-item" onclick="showPage('rankings')">🏆 Rankings</a>
+        <a class="nav-item" onclick="showPage('rivalry')">⚔️ Rivalry</a>
+        <a class="nav-item" onclick="showPage('admin')">🔒 Admin</a>
+        <a class="nav-item" onclick="showPage('rules')">📋 Rules</a>
+    </div>
+
+    <script>
+        // Data storage
+        let players = JSON.parse(localStorage.getItem('pingPongPlayers')) || {};
+        let games = JSON.parse(localStorage.getItem('pingPongGames')) || [];
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            document.getElementById('game-date').valueAsDate = new Date();
+            updateDashboard();
+        });
+
+        // Submit game function
+        function submitGame() {
+            const player1Name = document.getElementById('player1-name').value.trim();
+            const player2Name = document.getElementById('player2-name').value.trim();
+            const winner = document.getElementById('winner').value;
+            const winnerScore = parseInt(document.getElementById('winner-score').value);
+            const loserScore = parseInt(document.getElementById('loser-score').value);
+            const numGames = parseInt(document.getElementById('num-games').value);
+            const notes = document.getElementById('game-notes').value;
+            const date = document.getElementById('game-date').value;
+
+            if (!player1Name || !player2Name || !winner) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+
+            // Initialize players if new
+            if (!players[player1Name]) {
+                players[player1Name] = {
+                    name: player1Name,
+                    elo: 1000,
+                    games: 0,
+                    wins: 0,
+                    losses: 0,
+                    totalPoints: 0,
+                    totalPointsAgainst: 0
+                };
+            }
+            if (!players[player2Name]) {
+                players[player2Name] = {
+                    name: player2Name,
+                    elo: 1000,
+                    games: 0,
+                    wins: 0,
+                    losses: 0,
+                    totalPoints: 0,
+                    totalPointsAgainst: 0
+                };
+            }
+
+            // Determine winner and loser
+            const winnerName = winner === 'player1' ? player1Name : player2Name;
+            const loserName = winner === 'player1' ? player2Name : player1Name;
+
+            // Calculate ELO change
+            const eloChange = calculateELO(
+                players[winnerName].elo,
+                players[loserName].elo,
+                winnerScore,
+                loserScore
+            );
+
+            // Update player stats
+            players[winnerName].elo += eloChange;
+            players[winnerName].wins += 1;
+            players[winnerName].games += 1;
+            players[winnerName].totalPoints += winnerScore;
+            players[winnerName].totalPointsAgainst += loserScore;
+
+            players[loserName].elo -= eloChange;
+            players[loserName].losses += 1;
+            players[loserName].games += 1;
+            players[loserName].totalPoints += loserScore;
+            players[loserName].totalPointsAgainst += winnerScore;
+
+            // Save game
+            games.push({
+                date: date,
+                player1: player1Name,
+                player2: player2Name,
+                winner: winnerName,
+                winnerScore: winnerScore,
+                loserScore: loserScore,
+                numGames: numGames,
+                notes: notes,
+                eloChange: eloChange
+            });
+
+            // Save to localStorage
+            localStorage.setItem('pingPongPlayers', JSON.stringify(players));
+            localStorage.setItem('pingPongGames', JSON.stringify(games));
+
+            // Reset form
+            document.getElementById('player1-name').value = '';
+            document.getElementById('player2-name').value = '';
+            document.getElementById('winner').value = '';
+            document.getElementById('winner-score').value = '11';
+            document.getElementById('loser-score').value = '0';
+            document.getElementById('num-games').value = '1';
+            document.getElementById('game-notes').value = '';
+            document.getElementById('game-date').valueAsDate = new Date();
+
+            alert('SUCCESS! Game submitted!\n\n' + winnerName + ' WINS!\n+' + eloChange + ' ELO for ' + winnerName + '\n-' + eloChange + ' ELO for ' + loserName + '\n\nNew ELO:\n' + winnerName + ': ' + Math.round(players[winnerName].elo) + '\n' + loserName + ': ' + Math.round(players[loserName].elo));
+            
+            updateDashboard();
+        }
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (pageId === 'rankings') updateRankings();
+            if (pageId === 'rivalry') updateRivalrySelects();
+            if (pageId === 'home') updateDashboard();
+            if (pageId === 'admin') {
+                if (adminLoggedIn) {
+                    updateAdminGamesTable();
+                }
+            }
+        }
+
+        // Calculate ELO change
+        function calculateELO(winnerElo, loserElo, winnerScore, loserScore) {
+            const K = 32; // K-factor
+            const expectedWinner = 1 / (1 + Math.pow(10, (loserElo - winnerElo) / 400));
+            const scoreDiff = winnerScore - loserScore;
+            const scoreFactor = 1 + (scoreDiff / 11); // Bonus for dominant wins
+            
+            return Math.round(K * (1 - expectedWinner) * scoreFactor);
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            document.getElementById('total-games').textContent = games.length;
+            document.getElementById('total-players').textContent = Object.keys(players).length;
+
+            // Top player
+            const sortedPlayers = Object.values(players).sort((a, b) => b.elo - a.elo);
+            if (sortedPlayers.length > 0) {
+                document.getElementById('top-player').textContent = sortedPlayers[0].name;
+            }
+
+            // Average score difference
+            if (games.length > 0) {
+                const avgDiff = games.reduce((sum, game) => 
+                    sum + (game.winnerScore - game.loserScore), 0) / games.length;
+                document.getElementById('avg-score').textContent = avgDiff.toFixed(1);
+            }
+
+            // Recent games
+            const recentGamesTable = document.getElementById('recent-games');
+            if (games.length === 0) {
+                recentGamesTable.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: #888; padding: 40px;">
+                            No games played yet. Submit your first game!
+                        </td>
+                    </tr>
+                `;
+            } else {
+                recentGamesTable.innerHTML = games.slice(-10).reverse().map(game => `
+                    <tr>
+                        <td>${game.date}</td>
+                        <td>${game.player1} vs ${game.player2}</td>
+                        <td>${game.winnerScore}-${game.loserScore}</td>
+                        <td style="color: #ff6600; font-weight: bold;">${game.winner}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Update rankings
+        function updateRankings() {
+            const rankingsTable = document.getElementById('rankings-table');
+            const sortedPlayers = Object.values(players).sort((a, b) => b.elo - a.elo);
+
+            if (sortedPlayers.length === 0) {
+                rankingsTable.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #888; padding: 40px;">
+                            No games played yet. Rankings will appear after first game!
+                        </td>
+                    </tr>
+                `;
+            } else {
+                rankingsTable.innerHTML = sortedPlayers.map((player, index) => {
+                    const winRate = player.games > 0 ? (player.wins / player.games * 100).toFixed(1) : 0;
+                    const avgScore = player.games > 0 ? (player.totalPoints / player.games).toFixed(1) : 0;
+                    
+                    return `
+                        <tr>
+                            <td style="color: #ff6600; font-weight: bold;">${index + 1}</td>
+                            <td><a href="#" onclick="showPlayerProfile('${player.name}'); return false;" style="color: #ff6600; text-decoration: none; font-weight: bold;">${player.name}</a></td>
+                            <td style="color: #ff6600; font-weight: bold;">${Math.round(player.elo)}</td>
+                            <td>${player.games}</td>
+                            <td>${winRate}%</td>
+                            <td>${avgScore}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Player Profile Modal
+        function showPlayerProfile(playerName) {
+            const player = players[playerName];
+            if (!player) return;
+            
+            const winRate = player.games > 0 ? (player.wins / player.games * 100).toFixed(1) : 0;
+            const avgScore = player.games > 0 ? (player.totalPoints / player.games).toFixed(1) : 0;
+            const avgAgainst = player.games > 0 ? (player.totalPointsAgainst / player.games).toFixed(1) : 0;
+            
+            // Get player's game history
+            const playerGames = games.filter(g => g.player1 === playerName || g.player2 === playerName);
+            const recentGames = playerGames.slice(-10).reverse();
+            
+            const modalHTML = `
+                <div id="player-modal" style="display: block; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); z-index: 2000; padding: 20px; overflow-y: auto;">
+                    <div class="card" style="max-width: 800px; margin: 50px auto;">
+                        <button class="btn btn-secondary" onclick="closePlayerModal()" style="float: right; padding: 5px 15px;">✕</button>
+                        <div style="clear: both;"></div>
+                        
+                        <div class="profile-header" style="margin-bottom: 30px;">
+                            <div class="profile-name">${player.name}</div>
+                            <div class="profile-elo">${Math.round(player.elo)} ELO</div>
+                        </div>
+                        
+                        <div class="stat-grid">
+                            <div class="stat-box">
+                                <div class="stat-number">${player.games}</div>
+                                <div class="stat-label">Games Played</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number">${player.wins}-${player.losses}</div>
+                                <div class="stat-label">Win-Loss</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number">${winRate}%</div>
+                                <div class="stat-label">Win Rate</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number">${avgScore}</div>
+                                <div class="stat-label">Avg Points Scored</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number">${avgAgainst}</div>
+                                <div class="stat-label">Avg Points Against</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 30px;">
+                            <h3 style="color: #ff6600; margin-bottom: 15px;">Recent Games</h3>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Opponent</th>
+                                        <th>Result</th>
+                                        <th>Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${recentGames.map(game => {
+                                        const opponent = game.player1 === playerName ? game.player2 : game.player1;
+                                        const won = game.winner === playerName;
+                                        const result = won ? 'W' : 'L';
+                                        const resultColor = won ? '#00ff00' : '#ff0000';
+                                        return `
+                                            <tr>
+                                                <td>${game.date}</td>
+                                                <td>${opponent}</td>
+                                                <td style="color: ${resultColor}; font-weight: bold;">${result}</td>
+                                                <td>${game.winnerScore}-${game.loserScore}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        function closePlayerModal() {
+            const modal = document.getElementById('player-modal');
+            if (modal) modal.remove();
+        }
+        
+        // Rivalry functions
+        function updateRivalrySelects() {
+            const player1Select = document.getElementById('rivalry-player1');
+            const player2Select = document.getElementById('rivalry-player2');
+            
+            const sortedPlayers = Object.values(players).sort((a, b) => a.name.localeCompare(b.name));
+            const options = sortedPlayers.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+            
+            player1Select.innerHTML = '<option value="">Select Player 1</option>' + options;
+            player2Select.innerHTML = '<option value="">Select Player 2</option>' + options;
+        }
+        
+        function showRivalry() {
+            const player1Name = document.getElementById('rivalry-player1').value;
+            const player2Name = document.getElementById('rivalry-player2').value;
+            
+            if (!player1Name || !player2Name) {
+                alert('Please select both players!');
+                return;
+            }
+            
+            if (player1Name === player2Name) {
+                alert('Please select two different players!');
+                return;
+            }
+            
+            // Get head-to-head games
+            const h2hGames = games.filter(g => 
+                (g.player1 === player1Name && g.player2 === player2Name) ||
+                (g.player1 === player2Name && g.player2 === player1Name)
+            );
+            
+            if (h2hGames.length === 0) {
+                // Show no games message
+                document.getElementById('rivalry-p1-name').textContent = player1Name;
+                document.getElementById('rivalry-p2-name').textContent = player2Name;
+                document.getElementById('rivalry-record').textContent = '0-0';
+                document.getElementById('rivalry-total-games').textContent = '0';
+                document.getElementById('rivalry-avg-diff').textContent = '-';
+                document.getElementById('rivalry-biggest-win').textContent = '-';
+                document.getElementById('rivalry-closest').textContent = '-';
+                
+                const gamesTable = document.getElementById('rivalry-games-table');
+                gamesTable.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px; color: #ff6600; font-size: 1.2rem;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🏓</div>
+                            <strong>${player1Name}</strong> and <strong>${player2Name}</strong> haven't played each other yet!
+                            <div style="color: #888; font-size: 0.9rem; margin-top: 10px;">Submit a game to start their rivalry</div>
+                        </td>
+                    </tr>
+                `;
+                
+                document.getElementById('rivalry-results').style.display = 'block';
+                return;
+            }
+            
+            // Calculate stats
+            const p1Wins = h2hGames.filter(g => g.winner === player1Name).length;
+            const p2Wins = h2hGames.length - p1Wins;
+            
+            const scoreDiffs = h2hGames.map(g => Math.abs(g.winnerScore - g.loserScore));
+            const avgDiff = (scoreDiffs.reduce((a, b) => a + b, 0) / scoreDiffs.length).toFixed(1);
+            
+            const biggestWin = h2hGames.reduce((max, g) => {
+                const diff = Math.abs(g.winnerScore - g.loserScore);
+                return diff > Math.abs(max.winnerScore - max.loserScore) ? g : max;
+            });
+            
+            const closestGame = h2hGames.reduce((min, g) => {
+                const diff = Math.abs(g.winnerScore - g.loserScore);
+                return diff < Math.abs(min.winnerScore - min.loserScore) ? g : min;
+            });
+            
+            // Update display
+            document.getElementById('rivalry-p1-name').textContent = player1Name;
+            document.getElementById('rivalry-p2-name').textContent = player2Name;
+            document.getElementById('rivalry-record').textContent = `${p1Wins}-${p2Wins}`;
+            document.getElementById('rivalry-total-games').textContent = h2hGames.length;
+            document.getElementById('rivalry-avg-diff').textContent = avgDiff;
+            document.getElementById('rivalry-biggest-win').textContent = `${biggestWin.winnerScore}-${biggestWin.loserScore}`;
+            document.getElementById('rivalry-closest').textContent = `${closestGame.winnerScore}-${closestGame.loserScore}`;
+            
+            // Update game history table
+            const gamesTable = document.getElementById('rivalry-games-table');
+            gamesTable.innerHTML = h2hGames.reverse().map(game => {
+                const margin = Math.abs(game.winnerScore - game.loserScore);
+                return `
+                    <tr>
+                        <td>${game.date}</td>
+                        <td style="color: #ff6600; font-weight: bold;">${game.winner}</td>
+                        <td>${game.winnerScore}-${game.loserScore}</td>
+                        <td>${margin}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('rivalry-results').style.display = 'block';
+        }
+        
+        // Admin functions
+        let adminLoggedIn = false;
+
+        function adminLogin() {
+            const password = document.getElementById('admin-password').value;
+            if (password === 'cahillboys') {
+                adminLoggedIn = true;
+                document.getElementById('admin-login').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'block';
+                updateAdminGamesTable();
+            } else {
+                alert('Incorrect password!');
+                document.getElementById('admin-password').value = '';
+            }
+        }
+
+        function adminLogout() {
+            adminLoggedIn = false;
+            document.getElementById('admin-login').style.display = 'block';
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('admin-password').value = '';
+        }
+
+        // Player management functions
+        function addPlayer() {
+            const playerName = document.getElementById('new-player-name').value.trim();
+            const playerElo = parseInt(document.getElementById('new-player-elo').value) || 1000;
+            
+            if (!playerName) {
+                alert('Please enter a player name!');
+                return;
+            }
+            
+            if (players[playerName]) {
+                alert('Player already exists!');
+                return;
+            }
+            
+            players[playerName] = {
+                name: playerName,
+                elo: playerElo,
+                games: 0,
+                wins: 0,
+                losses: 0,
+                totalPoints: 0,
+                totalPointsAgainst: 0
+            };
+            
+            localStorage.setItem('pingPongPlayers', JSON.stringify(players));
+            
+            document.getElementById('new-player-name').value = '';
+            document.getElementById('new-player-elo').value = '1000';
+            
+            alert('Player added successfully!');
+            updateAdminGamesTable();
+            updateDashboard();
+        }
+
+        function deletePlayer() {
+            const playerName = document.getElementById('delete-player-select').value;
+            
+            if (!playerName) {
+                return;
+            }
+            
+            // Delete player
+            delete players[playerName];
+            
+            // Delete their games
+            games = games.filter(function(g) {
+                return g.player1 !== playerName && g.player2 !== playerName;
+            });
+            
+            // Save
+            localStorage.setItem('pingPongPlayers', JSON.stringify(players));
+            localStorage.setItem('pingPongGames', JSON.stringify(games));
+            
+            // Refresh immediately
+            updateAdminGamesTable();
+        }
+
+        function updateAdminGamesTable() {
+            const adminTable = document.getElementById('admin-games-table');
+            
+            // Update player delete dropdown
+            const deleteSelect = document.getElementById('delete-player-select');
+            if (deleteSelect) {
+                const sortedPlayers = Object.keys(players).sort();
+                deleteSelect.innerHTML = '<option value="">Choose player...</option>' + 
+                    sortedPlayers.map(name => `<option value="${name}">${name}</option>`).join('');
+            }
+            
+            // Clear table first
+            adminTable.innerHTML = '';
+            
+            if (games.length === 0) {
+                adminTable.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #888; padding: 40px;">
+                            No games to manage yet.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Build table rows one by one
+            games.forEach((game, index) => {
+                const row = document.createElement('tr');
+                
+                // Date
+                const dateCell = document.createElement('td');
+                dateCell.textContent = game.date;
+                row.appendChild(dateCell);
+                
+                // Player 1
+                const p1Cell = document.createElement('td');
+                p1Cell.textContent = game.player1;
+                row.appendChild(p1Cell);
+                
+                // Player 2
+                const p2Cell = document.createElement('td');
+                p2Cell.textContent = game.player2;
+                row.appendChild(p2Cell);
+                
+                // Score
+                const scoreCell = document.createElement('td');
+                scoreCell.textContent = game.winnerScore + '-' + game.loserScore;
+                row.appendChild(scoreCell);
+                
+                // Winner
+                const winnerCell = document.createElement('td');
+                winnerCell.textContent = game.winner;
+                row.appendChild(winnerCell);
+                
+                // Actions
+                const actionsCell = document.createElement('td');
+                
+                // Edit button
+                const editBtn = document.createElement('button');
+                editBtn.className = 'btn';
+                editBtn.style.padding = '5px 10px';
+                editBtn.style.fontSize = '12px';
+                editBtn.style.marginRight = '5px';
+                editBtn.textContent = 'Edit';
+                editBtn.onclick = function() {
+                    editGameAtIndex(index);
+                };
+                actionsCell.appendChild(editBtn);
+                
+                // Delete button
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn btn-secondary';
+                deleteBtn.style.padding = '5px 10px';
+                deleteBtn.style.fontSize = '12px';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.onclick = function() {
+                    deleteGameAtIndex(index);
+                };
+                actionsCell.appendChild(deleteBtn);
+                
+                row.appendChild(actionsCell);
+                adminTable.appendChild(row);
+            });
+        }
+
+        function deleteGameAtIndex(index) {
+            // Delete it
+            games.splice(index, 1);
+            
+            // Save
+            localStorage.setItem('pingPongGames', JSON.stringify(games));
+            
+            // Refresh table immediately
+            updateAdminGamesTable();
+        }
+
+        function editGameAtIndex(index) {
+            alert('Edit game clicked! Index: ' + index);
+            
+            const game = games[index];
+            
+            document.getElementById('edit-game-index').value = index;
+            document.getElementById('edit-game-date').value = game.date;
+            document.getElementById('edit-player1-name').value = game.player1;
+            document.getElementById('edit-player2-name').value = game.player2;
+            
+            if (game.winner === game.player1) {
+                document.getElementById('edit-winner').value = 'player1';
+            } else {
+                document.getElementById('edit-winner').value = 'player2';
+            }
+            
+            document.getElementById('edit-winner-score').value = game.winnerScore;
+            document.getElementById('edit-loser-score').value = game.loserScore;
+            document.getElementById('edit-num-games').value = game.numGames;
+            document.getElementById('edit-game-notes').value = game.notes || '';
+            
+            document.getElementById('edit-modal').style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').style.display = 'none';
+        }
+
+        function saveEditedGame() {
+            const index = parseInt(document.getElementById('edit-game-index').value);
+            const player1Name = document.getElementById('edit-player1-name').value.trim();
+            const player2Name = document.getElementById('edit-player2-name').value.trim();
+            const winner = document.getElementById('edit-winner').value;
+            const winnerScore = parseInt(document.getElementById('edit-winner-score').value);
+            const loserScore = parseInt(document.getElementById('edit-loser-score').value);
+            const numGames = parseInt(document.getElementById('edit-num-games').value);
+            const notes = document.getElementById('edit-game-notes').value;
+            const date = document.getElementById('edit-game-date').value;
+
+            const winnerName = winner === 'player1' ? player1Name : player2Name;
+            const loserName = winner === 'player1' ? player2Name : player1Name;
+
+            // Update the game
+            games[index] = {
+                date: date,
+                player1: player1Name,
+                player2: player2Name,
+                winner: winnerName,
+                winnerScore: winnerScore,
+                loserScore: loserScore,
+                numGames: numGames,
+                notes: notes,
+                eloChange: 0 // Will be recalculated
+            };
+
+            // Recalculate all stats from scratch
+            recalculateAllStats();
+
+            closeEditModal();
+            alert('Game updated and stats recalculated!');
+            updateAdminGamesTable();
+            updateDashboard();
+        }
+
+        function recalculateAllStats() {
+            // Reset all players
+            players = {};
+
+            // Replay all games
+            games.forEach(game => {
+                // Initialize players if new
+                if (!players[game.player1]) {
+                    players[game.player1] = {
+                        name: game.player1,
+                        elo: 1000,
+                        games: 0,
+                        wins: 0,
+                        losses: 0,
+                        totalPoints: 0,
+                        totalPointsAgainst: 0
+                    };
+                }
+                if (!players[game.player2]) {
+                    players[game.player2] = {
+                        name: game.player2,
+                        elo: 1000,
+                        games: 0,
+                        wins: 0,
+                        losses: 0,
+                        totalPoints: 0,
+                        totalPointsAgainst: 0
+                    };
+                }
+
+                const winnerName = game.winner;
+                const loserName = game.winner === game.player1 ? game.player2 : game.player1;
+
+                // Calculate ELO change
+                const eloChange = calculateELO(
+                    players[winnerName].elo,
+                    players[loserName].elo,
+                    game.winnerScore,
+                    game.loserScore
+                );
+
+                // Update the game's ELO change
+                game.eloChange = eloChange;
+
+                // Update player stats
+                players[winnerName].elo += eloChange;
+                players[winnerName].wins += 1;
+                players[winnerName].games += 1;
+                players[winnerName].totalPoints += game.winnerScore;
+                players[winnerName].totalPointsAgainst += game.loserScore;
+
+                players[loserName].elo -= eloChange;
+                players[loserName].losses += 1;
+                players[loserName].games += 1;
+                players[loserName].totalPoints += game.loserScore;
+                players[loserName].totalPointsAgainst += game.winnerScore;
+            });
+
+            // Save to localStorage
+            localStorage.setItem('pingPongPlayers', JSON.stringify(players));
+            localStorage.setItem('pingPongGames', JSON.stringify(games));
+        }
+    </script>
+</body>
+</html>
